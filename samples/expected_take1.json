@@ -1,0 +1,99 @@
+[
+ {
+  "file": "samples/sample_take1.wav",
+  "windows": 22,
+  "coarse_grid": {
+   "60ms": {
+    "ratio_normalized": 16.47570393280717,
+    "prominence_probe_style": 16.026500925523667
+   },
+   "120ms": {
+    "ratio_normalized": 39.049423919938235,
+    "prominence_probe_style": 36.78956438408814
+   }
+  },
+  "fine_ladder": {
+   "peaks": [
+    {
+     "q_ms": 3.173047128088115,
+     "spacing_hz": 315.1544744318182,
+     "height_ratio": 5.528291808056663
+    },
+    {
+     "q_ms": 6.076866015005117,
+     "spacing_hz": 164.55850721914558,
+     "height_ratio": 4.146333107927771
+    },
+    {
+     "q_ms": 16.307539179507405,
+     "spacing_hz": 61.32133052034198,
+     "height_ratio": 4.638705243664172
+    },
+    {
+     "q_ms": 26.672826464595246,
+     "spacing_hz": 37.491339784607064,
+     "height_ratio": 4.345838504764341
+    },
+    {
+     "q_ms": 28.74973003934383,
+     "spacing_hz": 34.78293530518395,
+     "height_ratio": 5.0385912026790995
+    },
+    {
+     "q_ms": 34.94197958627942,
+     "spacing_hz": 28.61887082072097,
+     "height_ratio": 4.726801048433336
+    },
+    {
+     "q_ms": 43.01882682141281,
+     "spacing_hz": 23.245636245529727,
+     "height_ratio": 4.23026555389122
+    },
+    {
+     "q_ms": 44.999577452886,
+     "spacing_hz": 22.222430889423073,
+     "height_ratio": 7.918757802366664
+    },
+    {
+     "q_ms": 47.55724574401157,
+     "spacing_hz": 21.027290044985847,
+     "height_ratio": 4.653990101373908
+    }
+   ],
+   "base_interval_ms": null,
+   "expected_rungs_ms": [],
+   "detected_rungs_ms": [],
+   "completeness": null
+  },
+  "band_energy": {
+   "band_hz": [
+    4000,
+    17000
+   ],
+   "total_hz": [
+    20,
+    20000
+   ],
+   "share": 1.0968457389523668e-05,
+   "share_percent": 0.001096845738952367
+  },
+  "imprint_space": {
+   "features_raw": {
+    "comb60 5.5-8.5k": 9.456605132437062,
+    "comb60 8.5-12.5k": 8.310494737934405,
+    "comb60 12.5-15.5k": 5.618156338227615,
+    "comb120 5.5-8.5k": 15.952843946284242,
+    "comb120 8.5-12.5k": 23.133006631022415,
+    "comb120 12.5-15.5k": 24.513773049731615,
+    "fullband 60ms": 16.47570393280717,
+    "fullband 120ms": 39.049423919938235,
+    "ratio 120/60": 2.3701217307128983,
+    "ladder present": 0.0,
+    "ladder completeness": 0.0
+   },
+   "distance_to_imprint_signature": 1.4549604291570135,
+   "percentile_in_real_v6": 7.6923076923076925,
+   "inside_real_v6_distribution": true
+  }
+ }
+]
