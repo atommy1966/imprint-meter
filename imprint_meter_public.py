@@ -344,12 +344,120 @@ def _setup_japanese_font(plt):
     plt.rcParams["axes.unicode_minus"] = False
 
 
-def make_plots(path, result, outdir):
-    """Write <name>_cepstrum.png (0-150 ms, 60/120 ms peaks marked) and
+def _distance_plot(plt, ref_dist, dist, pct, stem, outdir):
+    """Write <name>_distance.png: the reference tracks' distances as a
+    dot strip along the x axis, with dashed lines at the reference
+    median and p90 and at the reference maximum (the observed edge of
+    the distribution); the measured track is a large star above the
+    strip, labeled with its distance and percentile. Modeled on the
+    research figure ladder-imprint-distance.png. When the measured
+    distance lies far beyond the edge, the x axis is broken so the
+    reference strip stays readable, and the omitted interval is noted
+    in the title."""
+    ref_median = float(np.median(ref_dist))
+    ref_p90 = float(np.percentile(ref_dist, 90))
+    ref_max = float(ref_dist.max())
+    own_color = "#7b3294"
+    edge_color = "#cc2222"
+    stat_color = "0.35"
+    star_y = 1.15
+    rng = np.random.default_rng(0)
+    jitter = rng.uniform(-0.30, 0.30, size=len(ref_dist))
+    own_label = f"この曲：距離 {dist:.2f}（パーセンタイル {pct:.0f}）"
+    fname = os.path.join(outdir, f"{stem}_distance.png")
+
+    def _strip(ax):
+        ax.scatter(ref_dist, jitter, s=42, color="#8fb0cc",
+                   edgecolor="#3366aa", lw=0.5, zorder=2)
+        ax.axvline(ref_median, color=stat_color, lw=1.2, ls="--", zorder=3)
+        ax.axvline(ref_p90, color=stat_color, lw=1.2, ls=":", zorder=3)
+        ax.axvline(ref_max, color=edge_color, lw=1.6, ls="--", zorder=3)
+        for x, y, label, color in (
+                (ref_median, 0.58, f"基準26曲の中央値 {ref_median:.2f}",
+                 stat_color),
+                (ref_p90, 0.88, f"基準26曲の p90 {ref_p90:.2f}",
+                 stat_color),
+                (ref_max, 0.58, f"分布の端（最大 {ref_max:.2f}）",
+                 edge_color)):
+            ax.annotate(label, (x, y), textcoords="offset points",
+                        xytext=(-6, 0), ha="right", va="center",
+                        fontsize=11.5, color=color, zorder=4,
+                        bbox=dict(fc="white", ec="none", alpha=0.75,
+                                  pad=1.0))
+        ax.set_ylim(-0.55, 1.60)
+        ax.set_yticks([])
+
+    def _star(ax, above=False):
+        ax.plot([dist], [star_y], marker="*", markersize=30,
+                markerfacecolor=own_color, markeredgecolor="black",
+                markeredgewidth=0.9, linestyle="none", zorder=5,
+                clip_on=False)
+        if above:
+            ax.annotate(own_label, (dist, star_y),
+                        textcoords="offset points", xytext=(0, 24),
+                        ha="center", va="bottom", fontsize=12.5,
+                        fontweight="bold", zorder=6)
+        else:
+            ax.annotate(own_label, (dist, star_y),
+                        textcoords="offset points", xytext=(26, 0),
+                        ha="left", va="center", fontsize=12.5,
+                        fontweight="bold", zorder=6)
+
+    def _caption(ax):
+        ax.text(0.01, 0.97, "点＝基準の実在 v6 フルソング26曲の距離",
+                transform=ax.transAxes, ha="left", va="top",
+                fontsize=11, color="0.35",
+                bbox=dict(fc="white", ec="none", alpha=0.8, pad=1.2))
+
+    if dist <= ref_max * 1.6:
+        fig, ax = plt.subplots(figsize=(9.5, 4.6), dpi=150)
+        _strip(ax)
+        ax.set_xlim(0, max(ref_max, dist) * 1.10)
+        _star(ax)
+        _caption(ax)
+        ax.set_xlabel("刻印距離（v6 のサインからの距離）", fontsize=12)
+        ax.set_title(f"{stem} の刻印距離：基準26曲の分布の中での位置",
+                     fontsize=13.5)
+        fig.savefig(fname, bbox_inches="tight")
+        plt.close(fig)
+        return
+
+    # far outside: broken x axis (reference strip | the track's star)
+    left_hi = ref_max * 1.08
+    half_span = max(1.0, dist * 0.07)
+    fig, (a1, a2) = plt.subplots(
+        1, 2, sharey=True, figsize=(9.5, 4.6), dpi=150,
+        gridspec_kw={"width_ratios": [3.4, 1.0], "wspace": 0.07})
+    _strip(a1)
+    a1.set_xlim(0, left_hi)
+    _caption(a1)
+    a2.set_xlim(dist - half_span, dist + half_span)
+    a2.set_ylim(-0.55, 1.60)
+    _star(a2, above=True)
+    a1.spines["right"].set_visible(False)
+    a2.spines["left"].set_visible(False)
+    a2.tick_params(labelleft=False)
+    d = 0.015
+    kw = dict(color="k", clip_on=False, lw=1.0)
+    a1.plot((1 - d, 1 + d), (-d, d), transform=a1.transAxes, **kw)
+    a1.plot((1 - d, 1 + d), (1 - d, 1 + d), transform=a1.transAxes, **kw)
+    a2.plot((-d, d), (-d, d), transform=a2.transAxes, **kw)
+    a2.plot((-d, d), (1 - d, 1 + d), transform=a2.transAxes, **kw)
+    fig.suptitle(f"{stem} の刻印距離：基準26曲の分布の中での位置\n"
+                 f"（横軸は {left_hi:.1f} 〜 {dist - half_span:.1f} の区間を"
+                 "省略しています）", fontsize=13)
+    fig.supxlabel("刻印距離（v6 のサインからの距離）", fontsize=12)
+    fig.savefig(fname, bbox_inches="tight")
+    plt.close(fig)
+
+def make_plots(path, result, outdir, reference):
+    """Write <name>_cepstrum.png (0-150 ms, 60/120 ms peaks marked),
     <name>_ladder.png (0-50 ms, rung positions marked when a fine ladder
-    was detected) for one measured file. The curves come from the same
-    avg_spectrum/cepstrum/ratio_curve computation as the measurement.
-    Caller must have confirmed matplotlib is importable."""
+    was detected) and <name>_distance.png (the track's imprint distance
+    against the reference population's distances) for one measured file.
+    The curves come from the same avg_spectrum/cepstrum/ratio_curve
+    computation as the measurement. Caller must have confirmed matplotlib
+    is importable."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -430,6 +538,13 @@ def make_plots(path, result, outdir):
                 bbox_inches="tight")
     plt.close(fig)
 
+    # --- distance position against the reference population --------------
+    sp = result["imprint_space"]
+    _distance_plot(plt,
+                   np.array(reference["reference_distances"], dtype=float),
+                   sp["distance_to_imprint_signature"],
+                   sp["percentile_in_real_v6"], stem, outdir)
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
@@ -437,9 +552,9 @@ def main():
     ap.add_argument("--json", action="store_true",
                     help="print the full readings as JSON")
     ap.add_argument("--plot", metavar="OUTDIR", default=None,
-                    help="also write <name>_cepstrum.png and "
-                         "<name>_ladder.png per file into OUTDIR "
-                         "(needs matplotlib)")
+                    help="also write <name>_cepstrum.png, "
+                         "<name>_ladder.png and <name>_distance.png "
+                         "per file into OUTDIR (needs matplotlib)")
     args = ap.parse_args()
     if args.plot:
         try:
@@ -459,7 +574,7 @@ def main():
         r = measure(path, reference)
         results.append(r)
         if args.plot:
-            make_plots(path, r, args.plot)
+            make_plots(path, r, args.plot, reference)
         if not args.json:
             cg = r["coarse_grid"]
             fl = r["fine_ladder"]
